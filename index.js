@@ -1,20 +1,19 @@
 const express = require('express');
 const bodyParser = require('body-parser');
-const { Configuration, OpenAIApi } = require('openai');
+const OpenAI = require("openai");
 
 const app = express();
 app.use(bodyParser.json());
 
-const configuration = new Configuration({
+const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
-const openai = new OpenAIApi(configuration);
 
 app.post('/webhook', async (req, res) => {
   const userText = req.body.queryResult.queryText;
 
   try {
-    const completion = await openai.createChatCompletion({
+    const completion = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
         { role: "system", content: "Tu es un coach d’anglais pour un étudiant BTS. Sois clair, bienveillant et pédagogique." },
@@ -22,7 +21,7 @@ app.post('/webhook', async (req, res) => {
       ]
     });
 
-    const gptReply = completion.data.choices[0].message.content;
+    const gptReply = completion.choices[0].message.content;
     res.json({ fulfillmentText: gptReply });
 
   } catch (error) {
